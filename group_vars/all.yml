@@ -241,6 +241,14 @@ opencode_schema_url: "https://opencode.ai/config.json"
 opencode_permission_restrictions:
   - { action: "*", resource: "*", effect: ask }
   - { action: read, resource: "*", effect: allow }
+  # Arquivos de ambiente exigem confirmacao, exceto o modelo .env.example.
+  # .env.production nunca pode ser lido. As regras especificas precisam vir
+  # depois do read "*" allow, pois a ultima regra que casa e a que vale.
+  - { action: read, resource: ".env", effect: ask }
+  - { action: read, resource: "*.env", effect: ask }
+  - { action: read, resource: "*.env.*", effect: ask }
+  - { action: read, resource: "*.env.example", effect: allow }
+  - { action: read, resource: "*.env.production", effect: deny }
   - { action: edit, resource: "*", effect: ask }
   - { action: shell, resource: "*", effect: ask }
   - { action: glob, resource: "*", effect: allow }
@@ -281,6 +289,12 @@ opencode_permission_restrictions:
   - { action: shell, resource: "git branch --list*", effect: allow }
   - { action: shell, resource: "git tag", effect: allow }
   - { action: shell, resource: "git rev-parse*", effect: allow }
+  # Guarda generica de leitura via shell: qualquer comando (cat, tail, head,
+  # grep, rg, wc, find, python3 -m json.tool, etc.) que referencie um arquivo
+  # .env segue o mesmo padrao do read. Fica no fim para vencer os allows acima.
+  - { action: shell, resource: "*.env*", effect: ask }
+  - { action: shell, resource: "*.env.example", effect: allow }
+  - { action: shell, resource: "*.env.production*", effect: deny }
   - { action: execute, resource: "*", effect: allow }
   - { action: ai_memory_*, resource: "*", effect: allow }
   - { action: opencode_*, resource: "*", effect: allow }
